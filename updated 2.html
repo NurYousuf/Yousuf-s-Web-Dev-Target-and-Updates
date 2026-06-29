@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yousuf — 200 Day Dev Target</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      background: #1a1f2e;
+      color: #f0f0f0;
+      padding: 14px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      font-family: 'Lora', serif;
+      text-align: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      padding: 16px 20px;
+    }
+    .header h1 { font-size: 1.1rem; font-weight: 600; color: #fff; line-height: 1.5; }
+    .header span { color: #a7e40a; }
+
+    /* ── TOP BAR: clock + location ── */
+    .topbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .topbar-card.clock { flex: 1; min-width: 180px; }
+    .topbar-card.location { flex: 2; min-width: 220px; }
+    .tb-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
+      color: #7a9e8e; margin-bottom: 6px; font-weight: 600;
+    }
+    .clock-time {
+      font-family: 'DM Mono', monospace; font-size: 2rem; font-weight: 500;
+      color: #fff; letter-spacing: .04em; line-height: 1;
+    }
+    .clock-time em { color: #a7e40a; font-style: normal; }
+    .clock-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: #7a9e8e; margin-top: 5px; }
+    .loc-text { font-size: 14px; color: #ddd; text-align: center; }
+    .loc-text strong { color: #a7e40a; display: block; font-size: 16px; margin-bottom: 2px; }
+
+    /* ── PHOTO COUNTDOWN CARDS ── */
+    .countdown-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .cdcard {
+      flex: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      min-height: 190px;
+      background-size: cover;
+      background-position: center;
+    }
+    #box1 { background-image: url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600'); }
+    #box2 { background-image: url('https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=600'); }
+    #box3 { background-image: url('https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=600'); }
+
+    .cdcard-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.4) 100%);
+      border-radius: 18px;
+    }
+    .cdcard-content {
+      position: relative; z-index: 1;
+      padding: 20px 16px;
+      color: #fff;
+      text-align: center;
+    }
+    .cdcard-content h4 {
+      font-size: .75rem; text-transform: uppercase; letter-spacing: .1em;
+      color: #a7e40a; margin-bottom: 14px; font-weight: 600;
+    }
+    .cdcard-content ul { list-style: none; }
+    .cdcard-content li {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      padding: 0 6px;
+      font-size: .75rem;
+      text-transform: uppercase;
+    }
+    .cdcard-content li span {
+      display: block;
+      font-size: 2.4rem;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+    .phase-done { font-size: 1.2rem; padding: 20px 0; }
+
+    /* ── BOTTOM: Task Panel ── */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    /* welcome */
+    .welcome { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .welcome-left small {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+      color: #7a9e8e; margin-bottom: 5px; display: block; font-weight: 500;
+    }
+    .welcome-left h2 {
+      font-family: 'Lora', serif;
+      font-size: 16px; font-weight: 600; line-height: 1.45; color: #fff;
+    }
+    .welcome-left h2 em  { font-style: italic; color: #a7e40a; }
+    .welcome-left h2 .dt { font-style: normal; color: #a7e40a; font-weight: 400; }
+
+    button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+
+    .btn-soft {
+      background: rgba(167,228,10,0.1);
+      color: #a7e40a;
+      border: 1px solid rgba(167,228,10,0.25);
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 12px; font-weight: 500;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .btn-soft:hover { background: rgba(167,228,10,0.18); }
+    .btn-soft.on    { background: #a7e40a; color: #1a1f2e; border-color: #a7e40a; }
+
+    .btn-primary {
+      background: #a7e40a; color: #1a1f2e;
+      border-radius: 9px; padding: 8px 16px;
+      font-size: 12px; font-weight: 600;
+      transition: opacity .12s;
+    }
+    .btn-primary:hover { opacity: .85; }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 7px; color: #aaa;
+      font-size: 12px; font-weight: 500;
+      padding: 8px 14px;
+      transition: background .12s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+    /* calendar */
+    .cal-wrap {
+      overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height .32s ease, opacity .25s ease, padding .28s ease;
+      padding: 0 20px;
+    }
+    .cal-wrap.open { max-height: 380px; opacity: 1; padding: 16px 20px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-head span { font-family: 'Lora', serif; font-size: 14px; font-weight: 600; color: #fff; }
+    .cal-nav {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 7px; width: 28px; height: 28px;
+      font-size: 15px; color: #aaa;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .1s;
+    }
+    .cal-nav:hover    { background: rgba(255,255,255,0.18); color: #fff; }
+    .cal-nav:disabled { opacity: .3; cursor: not-allowed; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; text-align: center; }
+    .cal-dow  { font-size: 9px; font-weight: 600; color: #6a8a7a; letter-spacing: .05em; padding: 4px 0 8px; }
+    .cal-day  { font-size: 12px; padding: 7px 0; border-radius: 7px; color: #ccc; cursor: pointer; transition: background .1s; }
+    .cal-day:hover  { background: rgba(167,228,10,0.12); }
+    .cal-day.dim    { color: #444; pointer-events: none; }
+    .cal-day.out    { color: #333; pointer-events: none; }
+    .cal-day.today  { font-weight: 600; background: rgba(167,228,10,0.15); color: #a7e40a; }
+    .cal-day.sel    { background: #a7e40a; color: #1a1f2e; font-weight: 600; }
+    .cal-day.has-tasks::after {
+      content: ''; display: block;
+      width: 4px; height: 4px; background: #a7e40a;
+      border-radius: 50%; margin: 2px auto 0;
+    }
+    .cal-day.sel.has-tasks::after { background: #1a1f2e; }
+
+    /* workplan */
+    .wp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .wp-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; font-weight: 500; color: #a7e40a;
+      line-height: 1.5;
+    }
+    .no-tasks { text-align: center; padding: 28px 16px; color: #555; font-size: 13px; }
+    .no-tasks strong { display: block; font-size: 14px; font-weight: 500; color: #666; margin-bottom: 5px; }
+
+    .task-list { display: flex; flex-direction: column; gap: 7px; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 13px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      transition: background .12s;
+    }
+    .task-item:hover { background: rgba(255,255,255,0.09); }
+    .task-item.done  { background: rgba(167,228,10,0.05); border-color: rgba(167,228,10,0.2); }
+    .task-cb { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; accent-color: #a7e40a; cursor: pointer; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-time  { font-family: 'DM Mono', monospace; font-size: 10px; color: #7a9e8e; margin-bottom: 2px; }
+    .task-label { font-size: 13px; line-height: 1.5; color: #ddd; }
+    .task-item.done .task-label { text-decoration: line-through; color: #555; }
+    .badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; margin-top: 2px; white-space: nowrap; }
+    .badge.ok      { background: rgba(167,228,10,0.15); color: #a7e40a; }
+    .badge.pending { background: rgba(180,130,30,0.15); color: #c8a030; }
+    .task-actions { display: flex; gap: 5px; flex-shrink: 0; margin-top: 1px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px; width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #888; transition: background .1s;
+    }
+    .icon-btn:hover        { background: rgba(255,255,255,0.15); }
+    .icon-btn.del:hover    { background: rgba(200,50,50,0.2); border-color: rgba(200,80,80,0.3); color: #e88; }
+
+    /* note panel */
+    .note-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+      color: #7a9e8e; font-weight: 600; margin-bottom: 8px; display: block;
+    }
+    #note-area {
+      width: 100%;
+      min-height: 120px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: #ddd;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s;
+    }
+    #note-area:focus { border-color: rgba(167,228,10,0.4); }
+    #note-area::placeholder { color: #444; }
+    .note-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .note-saved { font-size: 11px; color: #a7e40a; opacity: 0; transition: opacity .4s; }
+    .note-saved.show { opacity: 1; }
+
+    /* modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,15,25,.7); backdrop-filter: blur(5px);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: #1e2535;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 24px 22px;
+      width: 420px; max-width: 95vw;
+      box-shadow: 0 16px 50px rgba(0,0,0,.5);
+    }
+    .modal h3 { font-family: 'Lora', serif; font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #fff; }
+    .field { margin-bottom: 11px; }
+    .field label { font-size: 11px; font-weight: 500; color: #7a9e8e; display: block; margin-bottom: 5px; letter-spacing: .04em; text-transform: uppercase; }
+    .field input, .field textarea {
+      width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 9px;
+      padding: 9px 12px; font-family: inherit; font-size: 13px; color: #fff;
+      background: rgba(255,255,255,0.07); outline: none; resize: vertical;
+      transition: border-color .12s;
+    }
+    .field input:focus, .field textarea:focus { border-color: rgba(167,228,10,0.5); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* ── DESKTOP TIP BANNER ── */
+    .tip-banner {
+      margin-top: 12px;
+      background: rgba(167,228,10,0.07);
+      border: 1px solid rgba(167,228,10,0.2);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 12px;
+      color: #a7e40a;
+      line-height: 1.7;
+    }
+    .tip-banner strong { font-weight: 600; display: block; margin-bottom: 4px; color: #c8f040; font-size: 13px; }
+
+    @media (max-width: 800px) {
+      .countdown-row { flex-direction: column; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Yousuf's Full Stack Web Dev — <span>200 Days. No Bullshit.</span> Get Ready!!!</h1>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-card clock">
+    <div class="tb-label">🕐 Dhaka — Live Time</div>
+    <div class="clock-time" id="clock">00<em>:</em>00<em>:</em>00</div>
+    <div class="clock-sub" id="clock-sub"></div>
+  </div>
+  <div class="topbar-card location">
+    <div class="tb-label">📍 Location</div>
+    <div class="loc-text" id="loc-text">
+      <strong>📡 Detecting location...</strong>
+    </div>
+    <button class="btn-soft" id="refresh-loc-btn" style="margin-top:8px;font-size:11px;padding:5px 12px;">🔄 Update Location</button>
+  </div>
+</div>
+
+<!-- PHOTO COUNTDOWN CARDS -->
+<div class="countdown-row">
+  <div class="cdcard" id="box1">
+    <div class="cdcard-overlay"></div>
+    <div class="cdcard-content">
+      <h4>Phase 1 — HTML, CSS, JS</h4>
+      <div id="phase1"></div>
+    </div>
+  </div>
+  <div class="cdcard" id="box2">
+    <div class="cdcard-overlay"></div>
+    <div class="cdcard-content">
+      <h4>Phase 2 — React, Node, Next.js</h4>
+      <div id="phase2"></div>
+    </div>
+  </div>
+  <div class="cdcard" id="box3">
+    <div class="cdcard-overlay"></div>
+    <div class="cdcard-content">
+      <h4>Phase 3 — Final Stretch</h4>
+      <div id="phase3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM GRID -->
+<div class="bottom-grid">
+
+  <!-- LEFT: Task System -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="card welcome">
+      <div class="welcome-left">
+        <small id="wc-small">Today</small>
+        <h2>Hey, <em>Yousuf</em> — <span class="dt" id="wc-date">—</span>. Let's Do It.</h2>
+      </div>
+      <button class="btn-soft" id="toggle-cal">📅 Pick date</button>
+    </div>
+
+    <div class="card cal-wrap" id="cal-wrap">
+      <div class="cal-head">
+        <button class="cal-nav" id="cal-prev">‹</button>
+        <span id="cal-month-lbl"></span>
+        <button class="cal-nav" id="cal-next">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="wp-head">
+        <div class="wp-title" id="wp-title">—</div>
+        <button class="btn-primary" id="add-task-btn">+ Add Task</button>
+      </div>
+      <div id="task-area"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Notes -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="card">
+      <span class="note-label">📝 Today's Notes</span>
+      <textarea id="note-area" placeholder="যা মাথায় আসে লিখে রাখো — resources, ideas, blockers, anything..."></textarea>
+      <div class="note-footer">
+        <span class="note-saved" id="note-saved">✅ Saved</span>
+        <button class="btn-primary" id="save-note-btn" style="font-size:11px;padding:7px 14px;">Save Note</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="note-label">🗓️ Phase Deadlines</span>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+        <div style="font-size:12px;color:#ccc;font-family:'DM Mono',monospace;">P1 → 11 Jul 2026</div>
+        <div style="font-size:12px;color:#ccc;font-family:'DM Mono',monospace;">P2 → 12 Aug 2026</div>
+        <div style="font-size:12px;color:#ccc;font-family:'DM Mono',monospace;">P3 → 29 Dec 2026</div>
+      </div>
+    </div>
+
+    <div class="tip-banner" id="desktop-tip">
+      <strong>💻 Desktop এ সবসময় দেখার উপায়:</strong>
+      <b>Option 1 — Sticky Window (Best):</b> Chrome এ এই ফাইল খোলো → ডান ক্লিক taskbar icon → "Always on top" (বা PowerToys FancyZones দিয়ে pin করো).<br><br>
+      <b>Option 2 — Wallpaper Engine:</b> Wallpaper Engine (Steam) ব্যবহার করলে এই HTML কে live wallpaper হিসেবে সেট করতে পারবে।<br><br>
+      <b>Option 3 — Mini browser:</b> Chrome → F11 বা ছোট window → সাইডে snap করো. সবসময় দেখা যাবে।
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">Add Task</h3>
+    <div class="field">
+      <label>Time Slot</label>
+      <input type="text" id="m-time" placeholder="e.g. 9:00 – 11:00">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="m-label" rows="3" placeholder="What's the plan for this slot?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── utils ──
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const DOW_S = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOW_L = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MON_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ORD   = n => { const s=['th','st','nd','rd'],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+// ── ACCURATE DEADLINES (real calendar dates) ──
+const P1_DEADLINE = new Date("July 11, 2026 23:59:59");
+const P2_DEADLINE = new Date("August 12, 2026 23:59:59");
+const P3_DEADLINE = new Date("December 29, 2026 23:59:59");
+
+// ── countdown render ──
+function startCountdown(id, deadline) {
+  const second = 1000, minute = second*60, hour = minute*60, day = hour*24;
+  $(`${id}`).innerHTML = `
+    <ul>
+      <li><span id="${id}-d">00</span>Days</li>
+      <li><span id="${id}-h">00</span>Hrs</li>
+      <li><span id="${id}-m">00</span>Min</li>
+      <li><span id="${id}-s">00</span>Sec</li>
+    </ul>`;
+  function update() {
+    const dist = deadline.getTime() - Date.now();
+    if (dist < 0) {
+      $(`${id}`).innerHTML = '<p class="phase-done">✅ Phase Complete!</p>';
+      return;
+    }
+    $(`${id}-d`).textContent = pad(Math.floor(dist/day));
+    $(`${id}-h`).textContent = pad(Math.floor((dist%day)/hour));
+    $(`${id}-m`).textContent = pad(Math.floor((dist%hour)/minute));
+    $(`${id}-s`).textContent = pad(Math.floor((dist%minute)/second));
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+startCountdown('phase1', P1_DEADLINE);
+startCountdown('phase2', P2_DEADLINE);
+startCountdown('phase3', P3_DEADLINE);
+
+// ── LIVE CLOCK ──
+function tickClock() {
+  const n = new Date();
+  $('clock').innerHTML = `${pad(n.getHours())}<em>:</em>${pad(n.getMinutes())}<em>:</em>${pad(n.getSeconds())}`;
+  $('clock-sub').textContent = `${DOW_L[n.getDay()]} · ${MON_L[n.getMonth()]} ${n.getDate()}, ${n.getFullYear()}`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+// ── LOCATION (cached — browser permission একবারই চাইবে) ──
+function showLocation(html) { $('loc-text').innerHTML = html; }
+
+function fetchAndCacheLocation() {
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude, longitude } = pos.coords;
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+        .then(r => r.json())
+        .then(data => {
+          const a = data.address;
+          const city    = a.city || a.town || a.village || a.county || 'Dhaka';
+          const suburb  = a.suburb || a.neighbourhood || a.road || '';
+          const country = a.country || 'Bangladesh';
+          const html = `<strong>📍 ${city}, ${country}</strong>${suburb ? suburb + ' · ' : ''}Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
+          localStorage.setItem('cached_location', JSON.stringify({ html, ts: Date.now() }));
+          showLocation(html);
+        })
+        .catch(() => {
+          const html = `<strong>📍 Detected</strong>Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
+          localStorage.setItem('cached_location', JSON.stringify({ html, ts: Date.now() }));
+          showLocation(html);
+        });
+    },
+    () => {
+      showLocation('<strong>📍 Dhaka, Bangladesh</strong>Location access denied');
+    }
+  );
+}
+
+function getLocation() {
+  if (!navigator.geolocation) {
+    showLocation('<strong>📍 Dhaka, Bangladesh</strong>Geolocation not supported');
+    return;
+  }
+  const cached = localStorage.getItem('cached_location');
+  if (cached) {
+    try {
+      const { html, ts } = JSON.parse(cached);
+      const SIX_HOURS = 6 * 60 * 60 * 1000;
+      showLocation(html);
+      // ৬ ঘন্টার বেশি পুরনো হলে background এ refresh করবে, permission চাইবে না
+      if (Date.now() - ts > SIX_HOURS) fetchAndCacheLocation();
+      return;
+    } catch(e) {}
+  }
+  // প্রথমবার — permission চাইবে
+  fetchAndCacheLocation();
+}
+getLocation();
+
+document.getElementById("refresh-loc-btn").addEventListener("click", () => {
+  localStorage.removeItem("cached_location");
+  showLocation("<strong>📡 Detecting...</strong>");
+  fetchAndCacheLocation();
+});
+
+// ── TASK SYSTEM ──
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const END   = new Date("December 29, 2026"); END.setHours(23,59,59,0);
+const TODAY_KEY = dateKey(TODAY);
+let selDate  = new Date(TODAY);
+let calYear  = TODAY.getFullYear();
+let calMonth = TODAY.getMonth();
+let editIdx  = null;
+
+const getTasks  = d    => JSON.parse(localStorage.getItem('wp_'+dateKey(d))||'[]');
+const saveTasks = (d,a) => localStorage.setItem('wp_'+dateKey(d), JSON.stringify(a));
+
+function renderWelcome() {
+  const d = selDate;
+  const isToday = dateKey(d) === TODAY_KEY;
+  $('wc-small').textContent = isToday ? 'Today' : DOW_L[d.getDay()];
+  $('wc-date').textContent  = `${DOW_S[d.getDay()]}, ${ORD(d.getDate())} ${MON_S[d.getMonth()]} ${d.getFullYear()}`;
+}
+function renderWpTitle() {
+  const d = selDate;
+  $('wp-title').textContent = `workplan — ${ORD(d.getDate())} ${MON_L[d.getMonth()]} ${d.getFullYear()}`;
+}
+function renderTasks() {
+  const tasks = getTasks(selDate);
+  const area  = $('task-area');
+  if (!tasks.length) {
+    area.innerHTML = `<div class="no-tasks"><strong>Nothing planned yet.</strong>Hit "+ Add Task" to fill the day.</div>`;
+    return;
+  }
+  area.innerHTML = `<div class="task-list">${tasks.map((t,i) => `
+    <div class="task-item ${t.done?'done':''}">
+      <input class="task-cb" type="checkbox" data-i="${i}" ${t.done?'checked':''}>
+      <div class="task-body">
+        <div class="task-time">${t.time}</div>
+        <div class="task-label">${t.label}</div>
+      </div>
+      <span class="badge ${t.done?'ok':'pending'}">${t.done?'done':'pending'}</span>
+      <div class="task-actions">
+        <button class="icon-btn edit-btn" data-i="${i}" title="Edit">✏️</button>
+        <button class="icon-btn del del-btn" data-i="${i}" title="Delete">🗑</button>
+      </div>
+    </div>`).join('')}</div>`;
+
+  area.querySelectorAll('.task-cb').forEach(cb => cb.addEventListener('change', e => {
+    const arr = getTasks(selDate);
+    arr[+e.target.dataset.i].done = e.target.checked;
+    saveTasks(selDate, arr);
+    renderTasks(); renderCalendar();
+  }));
+  area.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', e => {
+    const i = +e.currentTarget.dataset.i;
+    const t = getTasks(selDate)[i];
+    editIdx = i;
+    $('modal-title').textContent = 'Edit Task';
+    $('m-time').value  = t.time;
+    $('m-label').value = t.label;
+    $('modal-bg').classList.add('show');
+  }));
+  area.querySelectorAll('.del-btn').forEach(btn => btn.addEventListener('click', e => {
+    const i   = +e.currentTarget.dataset.i;
+    const arr = getTasks(selDate);
+    if (!confirm(`Delete: "${arr[i].label}"?`)) return;
+    arr.splice(i,1);
+    saveTasks(selDate, arr);
+    renderTasks(); renderCalendar();
+  }));
+}
+
+$('add-task-btn').addEventListener('click', () => {
+  editIdx = null;
+  $('modal-title').textContent = 'Add Task';
+  $('m-time').value = $('m-label').value = '';
+  $('modal-bg').classList.add('show');
+  setTimeout(() => $('m-time').focus(), 50);
+});
+$('modal-cancel').addEventListener('click', () => $('modal-bg').classList.remove('show'));
+$('modal-bg').addEventListener('click', e => { if (e.target === $('modal-bg')) $('modal-bg').classList.remove('show'); });
+$('modal-save').addEventListener('click', () => {
+  const time  = $('m-time').value.trim();
+  const label = $('m-label').value.trim();
+  if (!label) { $('m-label').focus(); return; }
+  const arr = getTasks(selDate);
+  if (editIdx !== null) arr[editIdx] = { ...arr[editIdx], time, label };
+  else arr.push({ id: Date.now(), time, label, done: false });
+  saveTasks(selDate, arr);
+  $('modal-bg').classList.remove('show');
+  renderTasks(); renderCalendar();
+});
+
+// ── CALENDAR ──
+function renderCalendar() {
+  $('cal-month-lbl').textContent = `${MON_L[calMonth]} ${calYear}`;
+  $('cal-prev').disabled = new Date(calYear, calMonth-1, 1) < new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+  $('cal-next').disabled = new Date(calYear, calMonth+1, 1) > new Date(END.getFullYear(), END.getMonth(), 1);
+  const grid = $('cal-grid');
+  grid.innerHTML = '';
+  DOW_S.forEach(d => { const el=document.createElement('div'); el.className='cal-dow'; el.textContent=d; grid.appendChild(el); });
+  const firstDow    = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays    = new Date(calYear, calMonth, 0).getDate();
+  for (let i=0;i<firstDow;i++){const el=document.createElement('div');el.className='cal-day out';el.textContent=prevDays-firstDow+1+i;grid.appendChild(el);}
+  for (let d=1;d<=daysInMonth;d++){
+    const cell=new Date(calYear,calMonth,d); const key=dateKey(cell);
+    const tasks=JSON.parse(localStorage.getItem('wp_'+key)||'[]');
+    const el=document.createElement('div');
+    let cls='cal-day';
+    if(cell<TODAY||cell>END) cls+=' dim';
+    else { if(key===TODAY_KEY) cls+=' today'; if(key===dateKey(selDate)) cls+=' sel'; if(tasks.length) cls+=' has-tasks'; }
+    el.className=cls; el.textContent=d;
+    if(cell>=TODAY&&cell<=END){ el.addEventListener('click',()=>{ selDate=new Date(calYear,calMonth,d); renderWelcome();renderWpTitle();renderTasks();renderCalendar(); loadNote(); }); }
+    grid.appendChild(el);
+  }
+  const trailing=(firstDow+daysInMonth)%7;
+  if(trailing) for(let i=1;i<=7-trailing;i++){const el=document.createElement('div');el.className='cal-day out';el.textContent=i;grid.appendChild(el);}
+}
+
+$('toggle-cal').addEventListener('click', function() {
+  const open=$('cal-wrap').classList.toggle('open');
+  this.classList.toggle('on',open);
+  if(open) renderCalendar();
+});
+$('cal-prev').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();});
+$('cal-next').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();});
+
+// ── NOTES SYSTEM ──
+function noteKey(d) { return 'note_'+dateKey(d); }
+function loadNote() {
+  $('note-area').value = localStorage.getItem(noteKey(selDate)) || '';
+  $('note-saved').classList.remove('show');
+}
+$('save-note-btn').addEventListener('click', () => {
+  localStorage.setItem(noteKey(selDate), $('note-area').value);
+  const el = $('note-saved');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+});
+// auto-save on Ctrl+S
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='s') {
+    e.preventDefault();
+    $('save-note-btn').click();
+  }
+});
+
+// ── INIT ──
+renderWelcome(); renderWpTitle(); renderTasks(); loadNote();
+</script>
+</body>
+</html>
