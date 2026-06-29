@@ -1,0 +1,21 @@
+{
+  "name": "DevTarget — 200 Day Tracker",
+  "short_name": "DevTarget",
+  "description": "Personal dev learning tracker with phases, tasks and notes",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "https://fav.farm/🎯",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://fav.farm/🎯",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
